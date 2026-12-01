@@ -1,0 +1,46 @@
+===== IMAGE =====
+size 256 x 256, class double in [0,1], 65536 pixels
+mean 0.4656, std 0.2445, min 0.0275, max 0.9922
+
+===== Q2(a)  2D DFT =====
+F(u,v) = sum_m sum_n f(m,n) exp(-j2pi(um/M + vn/N))
+DC coefficient F(0,0) = +30512.66  (= sum of all pixels * ... )
+mean of the image = 0.465586, so |F(0,0)| = mean * M * N = 30512.66
+
+===== Q2(b)  LOW-FREQUENCY CONCENTRATION =====
+  radius  1-1  |  share of total power  |  share of the spectrum area
+  (pixels)          inside radius              inside radius
+       2                 89.68 %                     0.02 %
+       5                 93.12 %                     0.12 %
+      10                 95.32 %                     0.48 %
+      20                 97.20 %                     1.92 %
+      40                 98.49 %                     7.67 %
+      64                 99.22 %                    19.61 %
+      90                 99.64 %                    38.83 %
+DC term alone carries 78.39 % of the total power.
+Excluding DC, the remaining energy is distributed as follows:
+   mean radius 8.0 px | 50 % inside 5 px | 90 % inside 15 px
+   (15 px is 12 % of the image half-width, i.e. structures longer than
+    about 9 px are described by these few low frequencies; everything
+    else is edge detail and noise.)
+
+===== Q2(c)  HIGH-PASS FILTERING =====
+cut-off D0 = 30 pixels (0.117 cycles/pixel, spatial period 8.5 px)
+filter                    min        max        std       mean
+original                0.027      0.992      0.244      0.466
+ideal HP               -0.595      0.710      0.074     -0.000
+Gaussian HP            -0.527      0.589      0.062     -0.000
+
+edge energy (std of the filtered image, normalised by the original):
+   ideal HP    : 30.4 %
+   Gaussian HP : 25.2 %
+
+ringing test on a clean step.  Both masks remove DC, so both produce a
++-0.5 edge response; the difference is what is left away from the edge:
+   ideal HP    residual 25+ samples from the edge :  4.95 % of the step
+   Gaussian HP residual 25+ samples from the edge :  0.00 %
+   -> the brick-wall mask leaves a long sinc tail (Gibbs ringing) that
+      decays as 1/distance; the Gaussian mask has died out by then. That
+      is why the Gaussian response is preferred when the filtered image
+      is to be inspected visually.
+
